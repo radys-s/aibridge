@@ -46,7 +46,8 @@ def test_cli_export_of_unregistered_project_prints_stable_code(
 
 @pytest.fixture
 def client(tmp_path: Path) -> TestClient:
-    return TestClient(create_api_app(Settings.for_database(tmp_path / "data" / "aibridge.db")))
+    app = create_api_app(Settings.for_database(tmp_path / "data" / "aibridge.db"))
+    return TestClient(app, base_url="http://127.0.0.1")
 
 
 @pytest.mark.parametrize(

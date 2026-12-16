@@ -48,7 +48,7 @@ def test_memory_add_names_the_invalid_field(
 def test_api_rejects_overlong_title_with_field_location(tmp_path: Path) -> None:
     app = create_api_app(Settings.for_database(tmp_path / "data" / "aibridge.db"))
     body = {"project_path": str(tmp_path), "kind": "learning", "title": "x" * 301, "content": "c"}
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         response = client.post("/v1/memory", json=body)
 
     assert response.status_code == 422

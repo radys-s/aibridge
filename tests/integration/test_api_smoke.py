@@ -13,7 +13,7 @@ from aibridge.config import Settings
 
 def test_health_and_empty_projects_are_available(tmp_path: Path) -> None:
     app = create_api_app(Settings.for_database(tmp_path / "data" / "aibridge.db"))
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         health = client.get("/v1/health")
         projects = client.get("/v1/projects")
 
@@ -25,7 +25,7 @@ def test_health_and_empty_projects_are_available(tmp_path: Path) -> None:
 
 def test_run_submission_is_honestly_unavailable(tmp_path: Path) -> None:
     app = create_api_app(Settings.for_database(tmp_path / "data" / "aibridge.db"))
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         response = client.post(
             "/v1/runs",
             json={"project_path": str(tmp_path), "agent": "codex", "task": "Do not run"},

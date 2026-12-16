@@ -12,6 +12,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from aibridge import __version__
 from aibridge.api.bus import EventBus
@@ -20,6 +21,10 @@ from aibridge.api.schemas import ErrorResponse
 from aibridge.bootstrap import create_application
 from aibridge.config import Settings
 from aibridge.errors import AIBridgeError, CandidateStateError, RepositoryError
+
+# The API binds to loopback only. A Host check also stops DNS rebinding: a web page
+# whose domain re-resolves to 127.0.0.1 would otherwise read and write agent memory.
+LOCAL_HOSTS = ("127.0.0.1", "localhost")
 
 _WEB_DIST = Path(__file__).parent.parent.parent.parent.parent.parent / "web" / "dist"
 
@@ -78,6 +83,7 @@ def create_api_app(settings: Settings | None = None) -> FastAPI:
         lifespan=_lifespan,
     )
     app.state.settings = resolved
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(LOCAL_HOSTS))
     app.add_exception_handler(AIBridgeError, _handle_aibridge_error)
     app.add_exception_handler(RequestValidationError, _handle_request_validation_error)
 

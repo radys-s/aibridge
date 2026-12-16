@@ -125,7 +125,7 @@ def test_api_reports_second_review_as_conflict(
     repository: SQLiteMemoryRepository, pending: CandidateRecord, tmp_path: Path
 ) -> None:
     app = create_api_app(Settings.for_database(tmp_path / "data" / "aibridge.db"))
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         first = client.patch(f"/v1/candidates/{pending.id}/approve")
         second = client.patch(f"/v1/candidates/{pending.id}/reject", json={"reason": "late"})
 
